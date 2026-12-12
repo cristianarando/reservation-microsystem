@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import { X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import type {
@@ -59,14 +60,26 @@ export function ServiceFormModal({
       maxWidthClass="max-w-md"
       className="rounded-[32px] p-5 sm:p-6"
     >
-      <h3 id={titleId} className="text-base font-bold text-zinc-900">
-        {serviceModal.id ? "Editar Servicio" : "Crear Nuevo Servicio"}
-      </h3>
-      <p className="text-xs text-zinc-500 mt-1">
-        {serviceModal.id
-          ? "Modifica el nombre, duración, precio y qué especialistas lo realizan."
-          : "Agrega un servicio con su duración, precio y profesionales asignados."}
-      </p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 id={titleId} className="text-base font-bold text-zinc-900">
+            {serviceModal.id ? "Editar Servicio" : "Crear Nuevo Servicio"}
+          </h3>
+          <p className="text-xs text-zinc-500 mt-1">
+            {serviceModal.id
+              ? "Modifica el nombre, duración, precio y qué especialistas lo realizan."
+              : "Agrega un servicio con su duración, precio y profesionales asignados."}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors shrink-0"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
 
       <div className="mt-4 space-y-3 text-xs">
         <div>

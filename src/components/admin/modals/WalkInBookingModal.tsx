@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useState } from "react";
-import { AlertTriangle, CalendarPlus } from "lucide-react";
+import { AlertTriangle, CalendarPlus, X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import { formatLocalDateYYYYMMDD } from "@/lib/date-utils";
@@ -169,18 +169,28 @@ export function WalkInBookingModal({
       maxWidthClass="max-w-md"
       className="rounded-[32px] p-5 sm:p-6"
     >
-      <div className="flex items-center gap-2.5">
-        <div className="w-10 h-10 rounded-2xl bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] flex items-center justify-center shrink-0">
-          <CalendarPlus className="w-5 h-5" />
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-10 h-10 rounded-2xl bg-brand-primary text-brand-primary-fg flex items-center justify-center shrink-0">
+            <CalendarPlus className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 id={titleId} className="text-base font-bold text-zinc-900">
+              Nueva Cita Presencial / Telefónica
+            </h3>
+            <p className="text-xs text-zinc-600">
+              Registra un paciente directo o habilita sobrecupo en tu agenda.
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 id={titleId} className="text-base font-bold text-zinc-900">
-            Nueva Cita Presencial / Telefónica
-          </h3>
-          <p className="text-xs text-zinc-600">
-            Registra un paciente directo o habilita sobrecupo en tu agenda.
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors shrink-0"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3 text-xs">
@@ -275,9 +285,9 @@ export function WalkInBookingModal({
                   key={slot}
                   type="button"
                   onClick={() => setTimeStr(slot)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border tabular-nums transition-all ${
                     timeStr === slot
-                      ? "bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] border-transparent"
+                      ? "bg-brand-primary text-brand-primary-fg border-transparent"
                       : "bg-zinc-100 text-zinc-800 border-zinc-300 hover:bg-zinc-200"
                   }`}
                 >

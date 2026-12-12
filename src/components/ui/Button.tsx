@@ -20,7 +20,7 @@ export interface ButtonProps
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] hover:opacity-90 border border-transparent shadow-sm",
+    "bg-brand-primary text-brand-primary-fg hover:opacity-90 border border-transparent shadow-sm",
   secondary:
     "bg-zinc-100 text-zinc-800 hover:bg-zinc-200 border border-zinc-200/80",
   outline:

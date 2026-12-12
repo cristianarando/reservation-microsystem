@@ -121,15 +121,25 @@ export function BookingStepStaff({
 
   return (
     <div className="flex-1 flex flex-col">
-      <div className="mb-4 md:mb-6 flex items-center justify-between flex-wrap gap-x-3 gap-y-1 bg-zinc-100 rounded-2xl md:rounded-full px-4 py-2.5 md:px-5 md:py-3 text-xs md:text-sm">
+      <button
+        type="button"
+        onClick={onBackToServices}
+        title="Cambiar servicio"
+        className="mb-3 md:mb-5 w-full text-left flex items-center justify-between flex-wrap gap-x-2 gap-y-1 bg-zinc-100 hover:bg-zinc-200/80 border border-zinc-200/80 rounded-2xl md:rounded-full px-3.5 py-2 md:px-5 md:py-3 text-xs md:text-sm transition-colors group"
+      >
         <span className="font-semibold text-zinc-700 min-w-0 truncate">
           {selectedService?.name}
         </span>
-        <span className="font-bold text-[#1F1F23] whitespace-nowrap shrink-0">
-          {settings?.currencySymbol || "$"}
-          {selectedService?.price?.toFixed(2)} • {selectedService?.durationMin} min
+        <span className="flex items-center gap-2 shrink-0">
+          <span className="font-bold text-[#1F1F23] whitespace-nowrap tabular-nums">
+            {settings?.currencySymbol || "$"}
+            {selectedService?.price?.toFixed(2)} • {selectedService?.durationMin} min
+          </span>
+          <span className="text-[11px] font-bold text-zinc-500 group-hover:text-zinc-900 underline">
+            Cambiar
+          </span>
         </span>
-      </div>
+      </button>
 
       {availableStaff.length === 0 ? (
         <div className="py-8 px-6 bg-amber-50/70 border border-amber-200/80 rounded-[28px] text-center shadow-xs">
@@ -184,32 +194,37 @@ export function BookingStepStaff({
         </div>
       ) : (
         <>
-          <p className="text-xs md:text-sm text-zinc-600 mb-3 md:mb-4">
-            Elige con quién deseas atenderte o selecciona cualquiera disponible:
+          <p className="text-xs md:text-sm text-zinc-600 mb-2.5 md:mb-4">
+            {availableStaff.length === 1
+              ? `Especialista disponible para este servicio:`
+              : `Elige un ${settings?.staffLabel?.toLowerCase() || "profesional"} o cualquier horario libre:`}
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            <button
-              onClick={() => onSelectStaff("ANY")}
-              className="w-full text-left bg-[#1F1F23] text-white rounded-2xl md:rounded-full p-3 pr-4 flex items-center justify-between gap-3 shadow-sm hover:opacity-95 transition-all md:col-span-2 lg:col-span-3 hover:shadow-md"
-            >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="font-bold text-sm md:text-base leading-snug">
-                    Cualquier {settings?.staffLabel || "Profesional"} disponible
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5">
+            {availableStaff.length > 1 && (
+              <button
+                type="button"
+                onClick={() => onSelectStaff("ANY")}
+                className="w-full text-left bg-[#1F1F23] text-white rounded-2xl md:rounded-full p-2.5 pr-3.5 sm:p-3 sm:pr-4 flex items-center justify-between gap-2.5 sm:gap-3 shadow-sm hover:opacity-95 transition-all md:col-span-2 lg:col-span-3 hover:shadow-md group"
+              >
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 text-white flex items-center justify-center flex-shrink-0">
+                    <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
-                  <div className="text-xs text-zinc-300 leading-snug">
-                    Muestra la mayor cantidad de horarios libres
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm md:text-base leading-snug">
+                      Cualquier {settings?.staffLabel || "Profesional"} disponible
+                    </div>
+                    <div className="text-[11px] sm:text-xs text-zinc-300 leading-snug truncate">
+                      Muestra más horarios libres
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="w-9 h-9 rounded-full bg-white text-[#1F1F23] flex items-center justify-center flex-shrink-0">
-                <ChevronRight className="w-4 h-4" />
-              </div>
-            </button>
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white text-[#1F1F23] flex items-center justify-center flex-shrink-0">
+                  <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                </div>
+              </button>
+            )}
 
             {availableStaff.map((st) => {
               const { upcomingVacations } = getStaffWindowTimeOffs(
@@ -224,20 +239,28 @@ export function BookingStepStaff({
               return (
                 <button
                   key={st.id}
+                  type="button"
                   onClick={() => onSelectStaff(st.id)}
                   className={`w-full text-left bg-zinc-100 hover:bg-zinc-200/80 border border-zinc-200 text-[#1F1F23] rounded-2xl ${
                     nextVacInfo ? "md:rounded-[28px]" : "md:rounded-full"
-                  } p-2.5 pr-4 flex items-center justify-between gap-3 shadow-2xs transition-all hover:shadow-sm`}
+                  } p-2.5 pr-3.5 flex items-center justify-between gap-2.5 sm:gap-3 shadow-2xs transition-all hover:shadow-sm group ${
+                    availableStaff.length === 1 ? "md:col-span-2 lg:col-span-3" : ""
+                  }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <div className="w-12 h-12 rounded-full overflow-hidden bg-zinc-300 border-2 border-white flex-shrink-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-zinc-200 border-2 border-white flex-shrink-0">
                       <StaffAvatar staff={st} textClassName="text-xs text-zinc-700" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-[#1F1F23] break-words">
-                        {st.displayName}
+                      <div className="font-bold text-sm text-[#1F1F23] break-words flex items-center gap-1.5 flex-wrap">
+                        <span>{st.displayName}</span>
+                        {availableStaff.length === 1 && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                            Especialista asignado
+                          </span>
+                        )}
                       </div>
-                      <div className="text-xs text-zinc-600 line-clamp-2">
+                      <div className="text-[11px] sm:text-xs text-zinc-600 line-clamp-1 sm:line-clamp-2">
                         {st.specialtyTitle}
                       </div>
                       {nextVacInfo && (
@@ -251,8 +274,8 @@ export function BookingStepStaff({
                       )}
                     </div>
                   </div>
-                  <div className="w-9 h-9 rounded-full bg-[#1F1F23] text-white flex items-center justify-center flex-shrink-0">
-                    <ChevronRight className="w-4 h-4" />
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1F1F23] text-white flex items-center justify-center flex-shrink-0">
+                    <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </button>
               );

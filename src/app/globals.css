@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-fg: var(--brand-primary-fg);
+  --color-surface-card: var(--surface-card);
+}
+
 :root {
   --brand-primary: #1F1F23;
   --brand-primary-fg: #FFFFFF;
@@ -13,11 +20,13 @@
   --border-strong: #1F1F23;
 }
 
-body {
-  background-color: #EBEBEF;
-  color: #1F1F23;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
+@layer base {
+  body {
+    background-color: #EBEBEF;
+    color: #1F1F23;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
 }
 
 /* Ocultar barra de scroll nativa para deslizamiento limpio y moderno */
@@ -33,6 +42,97 @@ body {
   display: none !important;
   width: 0 !important;
   height: 0 !important;
+}
+
+/* Degradado sutil en bordes para tiras horizontales desplazables */
+.scroll-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
+}
+
+/* Transiciones ligeras aceleradas por GPU */
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSheetUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes modalZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stepFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 180ms ease-out both;
+}
+
+.animate-modal-in {
+  animation: modalSheetUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (min-width: 640px) {
+  .animate-modal-in {
+    animation: modalZoomIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+.animate-step-in {
+  animation: stepFadeSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast-in {
+  animation: toastSlideIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-backdrop-in,
+  .animate-modal-in,
+  .animate-step-in,
+  .animate-toast-in {
+    animation: none !important;
+  }
 }
 
 /* Fix Tailwind v4 img reset conflicts with Leaflet map tiles and markers */

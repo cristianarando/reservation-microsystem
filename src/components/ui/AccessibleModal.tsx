@@ -9,6 +9,7 @@ interface AccessibleModalProps {
   ariaLabel?: string;
   maxWidthClass?: string;
   zIndexClass?: string;
+  showMobileHandle?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -30,6 +31,7 @@ export function AccessibleModal({
   ariaLabel,
   maxWidthClass = "max-w-md",
   zIndexClass = "z-50",
+  showMobileHandle = true,
   className = "",
   children,
 }: AccessibleModalProps) {
@@ -103,7 +105,7 @@ export function AccessibleModal({
 
   return (
     <div
-      className={`fixed inset-0 ${zIndexClass} bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150`}
+      className={`fixed inset-0 ${zIndexClass} bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-backdrop-in`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) {
           onClose();
@@ -117,8 +119,16 @@ export function AccessibleModal({
         aria-labelledby={labelledBy}
         aria-label={!labelledBy ? ariaLabel : undefined}
         tabIndex={-1}
-        className={`bg-white rounded-3xl ${maxWidthClass} w-full shadow-2xl border border-zinc-200 max-h-[92dvh] overflow-y-auto focus:outline-none animate-in zoom-in-95 duration-150 ${className}`}
+        className={`bg-white rounded-t-[28px] sm:rounded-3xl ${maxWidthClass} w-full shadow-2xl border-t sm:border border-zinc-200 max-h-[92dvh] overflow-y-auto focus:outline-none animate-modal-in ${className} rounded-b-none sm:rounded-b-3xl ${
+          showMobileHandle ? "pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6" : ""
+        }`}
       >
+        {showMobileHandle && (
+          <div
+            className="sm:hidden w-10 h-1 rounded-full bg-zinc-300 mx-auto mb-3 -mt-1"
+            aria-hidden="true"
+          />
+        )}
         {children}
       </div>
     </div>

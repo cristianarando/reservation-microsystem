@@ -46,6 +46,7 @@ export function AdminPortalClient({
   const [showPassword, setShowPassword] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
   const inFlightRef = useRef<Promise<void> | null>(null);
   const pendingReloadRef = useRef<boolean>(false);
   const timezoneRef = useRef(resolveBusinessTimeZone(initialData?.settings?.timezone));
@@ -148,17 +149,25 @@ export function AdminPortalClient({
   };
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
-      const endpoint = await getActivePushEndpoint();
-      await closeDisplayedAccountNotifications();
+      let endpoint: string | null = null;
+      try {
+        endpoint = await getActivePushEndpoint();
+        await closeDisplayedAccountNotifications();
+      } catch {
+        // Best-effort push cleanup
+      }
       await fetch("/api/auth/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ endpoint }),
       });
-      await loadData();
+      await loadData({ force: true });
     } catch (e) {
       console.error(e);
+    } finally {
+      setLoggingOut(false);
     }
   };
 
@@ -209,7 +218,7 @@ export function AdminPortalClient({
           {/* Google Sign-In for Staff */}
           <GoogleAuthButton
             href="/api/auth/google?returnTo=/admin"
-            label="Iniciar Sesión con Google (Staff)"
+            label="Continuar con Google"
             className="rounded-full text-xs shadow-sm"
           />
 
@@ -300,7 +309,7 @@ export function AdminPortalClient({
             <button
               type="submit"
               disabled={loginLoading || !emailInput || !passwordInput}
-              className="w-full min-h-[44px] py-3.5 rounded-full bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] text-xs font-bold hover:opacity-90 transition-all shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-50"
+              className="w-full min-h-[44px] py-3.5 rounded-full bg-brand-primary text-brand-primary-fg text-xs font-bold hover:opacity-90 transition-all shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-50"
             >
               {loginLoading
                 ? "Verificando credenciales..."
@@ -380,12 +389,15 @@ export function AdminPortalClient({
           )}
           <button
             type="button"
+            disabled={loggingOut}
             onClick={handleLogout}
-            className="inline-flex items-center gap-1 bg-red-500/20 hover:bg-red-500/30 text-red-200 hover:text-white px-2.5 min-h-[32px] rounded-full text-[11px] font-medium transition-all whitespace-nowrap"
+            className="inline-flex items-center gap-1 bg-red-500/20 hover:bg-red-500/30 text-red-200 hover:text-white px-2.5 min-h-[32px] rounded-full text-[11px] font-medium transition-all whitespace-nowrap disabled:opacity-60"
             title="Cerrar Sesión"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Salir</span>
+            <span className="hidden sm:inline">
+              {loggingOut ? "Saliendo..." : "Salir"}
+            </span>
           </button>
         </div>
       </header>

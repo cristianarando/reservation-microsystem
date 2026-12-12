@@ -87,8 +87,7 @@ async function main() {
       name: "Dra. Sofía Ríos",
       phone: "+591 70733344",
       role: "PROVIDER",
-      avatarUrl:
-        "https://images.unsplash.com/photo-1594824813583-e072f44c4e78?w=150&auto=format&fit=crop&q=80",
+      avatarUrl: "/avatars/avatar-4.svg",
     },
   });
 

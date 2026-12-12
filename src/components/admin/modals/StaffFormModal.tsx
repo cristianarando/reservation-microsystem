@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
+import { X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import { STAFF_AVATAR_PRESETS, getRandomStaffAvatar } from "@/lib/avatars";
@@ -64,16 +65,28 @@ export function StaffFormModal({
       maxWidthClass="max-w-sm"
       className="rounded-[32px] p-5 sm:p-6"
     >
-      <h3 id={titleId} className="text-base font-bold text-zinc-900">
-        {isEditing
-          ? "✏️ Editar Perfil Profesional"
-          : "👨‍⚕️ Agregar Profesional al Equipo"}
-      </h3>
-      <p className="text-xs text-zinc-500 mt-1">
-        {isEditing
-          ? "Actualiza nombre público, especialidad, teléfono, foto y servicios asignados."
-          : "Pre-autoriza el correo de Google del nuevo doctor o empleado. Al iniciar sesión, tendrá acceso restringido solo a su agenda y horarios."}
-      </p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h3 id={titleId} className="text-base font-bold text-zinc-900">
+            {isEditing
+              ? "✏️ Editar Perfil Profesional"
+              : "Agregar Profesional al Equipo"}
+          </h3>
+          <p className="text-xs text-zinc-500 mt-1">
+            {isEditing
+              ? "Actualiza nombre público, especialidad, teléfono, foto y servicios asignados."
+              : "Autoriza el correo de acceso del nuevo profesional. Al iniciar sesión, gestionará únicamente su propia agenda y horarios."}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors shrink-0"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
 
       <div className="mt-4 space-y-3 text-xs">
         <div>
@@ -119,7 +132,7 @@ export function StaffFormModal({
             htmlFor={emailId}
             className="text-[10px] font-bold text-zinc-600 uppercase block"
           >
-            Correo de Google {isEditing ? "(Vinculado)" : "(Para Login del Empleado) *"}
+            Correo de acceso {isEditing ? "(Vinculado)" : "(Para ingreso del profesional) *"}
           </label>
           <input
             id={emailId}
@@ -129,12 +142,12 @@ export function StaffFormModal({
             onChange={(e) =>
               setStaffModal({ ...staffModal, email: e.target.value })
             }
-            placeholder="ejemplo@gmail.com"
+            placeholder="ejemplo@clinica.com"
             className="mt-1 w-full p-2.5 rounded-2xl border border-zinc-300 text-base sm:text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:bg-zinc-100 disabled:text-zinc-500"
           />
           <span className="text-[10px] text-zinc-500 block mt-0.5">
             {isEditing
-              ? "El correo Google vinculado no se puede reasignar desde aquí."
+              ? "El correo vinculado no se puede reasignar desde aquí."
               : "Con este correo ingresará a su panel de atención."}
           </span>
         </div>

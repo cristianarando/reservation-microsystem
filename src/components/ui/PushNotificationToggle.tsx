@@ -82,7 +82,11 @@ export function PushNotificationToggle({
             ? "Desactivar notificaciones push en este dispositivo"
             : "Recibir notificaciones instantáneas en este dispositivo"
         }
-        className={`inline-flex items-center gap-1.5 rounded-full font-bold transition-all min-h-[44px] sm:min-h-[34px] px-3 py-1.5 text-[11px] md:text-xs border shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-50 ${
+        className={`inline-flex items-center gap-1.5 rounded-full font-bold transition-all border shadow-2xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 disabled:opacity-50 ${
+          variant === "compact"
+            ? "min-h-[36px] sm:min-h-[34px] px-2.5 py-1 text-[11px]"
+            : "min-h-[44px] sm:min-h-[34px] px-3 py-1.5 text-[11px] md:text-xs"
+        } ${
           isSubscribed
             ? "bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
             : isDenied || isInsecure

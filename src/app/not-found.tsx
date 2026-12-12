@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Página no encontrada (404)",
+  robots: { index: false, follow: false },
+};
 
 export default function NotFoundPage() {
   return (
-    <div className="min-h-[75vh] flex items-center justify-center p-4">
+    <main className="min-h-[75vh] flex items-center justify-center p-4">
       <div className="max-w-md w-full bg-white rounded-[28px] border border-zinc-200 p-8 shadow-sm text-center space-y-4">
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-zinc-100 text-zinc-900 font-bold text-lg">
           404
@@ -20,6 +26,6 @@ export default function NotFoundPage() {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

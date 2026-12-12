@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
+import { X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import { formatLocalDateYYYYMMDD } from "@/lib/date-utils";
@@ -74,17 +75,27 @@ export function VacationModal({
       maxWidthClass="max-w-sm"
       className="rounded-[32px] p-5 sm:p-6"
     >
-      <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2 text-2xl">
-        🏖️
+      <div className="relative">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="absolute right-0 top-0 w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2 text-2xl">
+          🏖️
+        </div>
+        <h3 id={titleId} className="text-base font-bold text-center text-zinc-900">
+          Programar Vacaciones o Receso
+        </h3>
+        <p className="text-xs text-zinc-500 text-center mt-1">
+          Selecciona el rango de fechas. El sistema bloqueará automáticamente
+          nuevas reservas en ese periodo, mientras sigues atendiendo con normalidad
+          hoy.
+        </p>
       </div>
-      <h3 id={titleId} className="text-base font-bold text-center text-zinc-900">
-        Programar Vacaciones o Receso
-      </h3>
-      <p className="text-xs text-zinc-500 text-center mt-1">
-        Selecciona el rango de fechas. El sistema bloqueará automáticamente
-        nuevas reservas en ese periodo, mientras sigues atendiendo con normalidad
-        hoy.
-      </p>
 
       <div className="mt-4 space-y-3 text-xs">
         {vacationModal.startDate && !vacCheck.valid && (

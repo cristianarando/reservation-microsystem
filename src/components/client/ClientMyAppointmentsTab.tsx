@@ -136,13 +136,13 @@ export function ClientMyAppointmentsTab({
         : isPastUntickedAppointment(apt, listNow)
         ? {
             cardClass: "bg-zinc-50 border-zinc-200",
-            badgeText: "⏱️ FINALIZADA",
+            badgeText: "✓ FINALIZADA",
             badgeClass: "bg-zinc-700 text-white",
             borderClass: "border-zinc-200/80",
             repeatLabel: "📅 Repetir servicio",
             note: (
               <div className="mt-1 text-[11px] text-zinc-500">
-                Horario pasado — archivada automáticamente sin ocupar tu límite activo.
+                Cita pasada — archivada automáticamente.
               </div>
             ),
           }
@@ -187,13 +187,13 @@ export function ClientMyAppointmentsTab({
           </span>
         </div>
 
-        <div className="mt-1.5 text-[11px] text-zinc-600 flex items-center gap-1.5 flex-wrap">
-          <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-          <span>
-            {formatSpanishDateInTz(new Date(apt.startAt), businessTz)} •{" "}
+        <div className="mt-1.5 text-[11px] text-zinc-600 flex items-center gap-x-1.5 gap-y-0.5 flex-wrap">
+          <Calendar className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <span className="tabular-nums">
+            {formatSpanishDateInTz(new Date(apt.startAt), businessTz)} ·{" "}
             {formatSpanishTimeInTz(new Date(apt.startAt), businessTz)}
           </span>
-          {apt.staff?.displayName && <span>• con {apt.staff.displayName}</span>}
+          {apt.staff?.displayName && <span>· con {apt.staff.displayName}</span>}
         </div>
 
         {variant.note}
@@ -284,7 +284,7 @@ export function ClientMyAppointmentsTab({
                 No tienes citas próximas pendientes
               </p>
               <p className="text-[11px] text-zinc-500 mt-0.5">
-                Tu cuenta está al día (0 faltas activas).
+                Puedes reservar tu próximo turno en segundos.
               </p>
               <button
                 onClick={onBookNow}

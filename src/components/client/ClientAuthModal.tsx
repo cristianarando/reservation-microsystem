@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useId } from "react";
-import { X } from "lucide-react";
+import React, { useId, useState } from "react";
+import { Eye, EyeOff, X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import { GoogleAuthButton } from "@/components/ui/GoogleAuthButton";
@@ -58,13 +58,19 @@ export function ClientAuthModal({
   const emailInputId = useId();
   const phoneInputId = useId();
   const passwordInputId = useId();
+  const [showPassword, setShowPassword] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   if (!isOpen) return null;
 
   const handleClose = () => {
+    setShowPassword(false);
     onClose();
     setAuthError(null);
   };
+
+  const authFieldClass =
+    "border border-zinc-300 bg-zinc-50/80 rounded-2xl px-3.5 py-2.5 focus-within:bg-white focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/15 transition-colors";
 
   return (
     <AccessibleModal
@@ -94,7 +100,7 @@ export function ClientAuthModal({
       {currentUser ? (
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] flex items-center justify-center font-bold text-base uppercase shrink-0">
+            <div className="w-12 h-12 rounded-full bg-brand-primary text-brand-primary-fg flex items-center justify-center font-bold text-base uppercase shrink-0">
               {currentUser.name?.charAt(0) || "U"}
             </div>
             <div className="min-w-0">
@@ -127,7 +133,7 @@ export function ClientAuthModal({
             currentUser.role === "PROVIDER") && (
             <a
               href="/admin"
-              className="w-full min-h-[44px] py-3 rounded-full bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-md"
+              className="w-full min-h-[44px] py-3 rounded-full bg-brand-primary text-brand-primary-fg text-xs font-bold flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-md"
             >
               <span>Ir al Panel de Gestión</span>
               <span>→</span>
@@ -137,13 +143,19 @@ export function ClientAuthModal({
           <Button
             variant="danger"
             size="pill"
+            disabled={loggingOut}
             onClick={async () => {
-              await onLogout();
-              onClose();
+              setLoggingOut(true);
+              try {
+                await onLogout();
+                onClose();
+              } finally {
+                setLoggingOut(false);
+              }
             }}
             className="w-full min-h-[44px] py-2.5 font-bold"
           >
-            Cerrar Sesión
+            {loggingOut ? "Cerrando sesión..." : "Cerrar Sesión"}
           </Button>
         </div>
       ) : (
@@ -178,7 +190,7 @@ export function ClientAuthModal({
               }}
               className={`flex-1 min-h-[40px] sm:min-h-[36px] py-1.5 text-xs font-bold rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 ${
                 authMode === "login"
-                  ? "bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] shadow-xs"
+                  ? "bg-brand-primary text-brand-primary-fg shadow-xs"
                   : "text-zinc-600 hover:text-black"
               }`}
             >
@@ -194,7 +206,7 @@ export function ClientAuthModal({
               }}
               className={`flex-1 min-h-[40px] sm:min-h-[36px] py-1.5 text-xs font-bold rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 ${
                 authMode === "register"
-                  ? "bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] shadow-xs"
+                  ? "bg-brand-primary text-brand-primary-fg shadow-xs"
                   : "text-zinc-600 hover:text-black"
               }`}
             >
@@ -226,7 +238,7 @@ export function ClientAuthModal({
 
           <div className="space-y-3">
             {authMode === "register" && (
-              <div className="border border-zinc-300 bg-[#F4F4F6] rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-zinc-900/20">
+              <div className={authFieldClass}>
                 <label
                   htmlFor={nameInputId}
                   className="text-[11px] text-zinc-600 block font-medium"
@@ -245,7 +257,7 @@ export function ClientAuthModal({
               </div>
             )}
 
-            <div className="border border-zinc-300 bg-[#F4F4F6] rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-zinc-900/20">
+            <div className={authFieldClass}>
               <label
                 htmlFor={emailInputId}
                 className="text-[11px] text-zinc-600 block font-medium"
@@ -264,7 +276,7 @@ export function ClientAuthModal({
             </div>
 
             {authMode === "register" && (
-              <div className="border border-zinc-300 bg-[#F4F4F6] rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-zinc-900/20">
+              <div className={authFieldClass}>
                 <label
                   htmlFor={phoneInputId}
                   className="text-[11px] text-zinc-600 block font-medium"
@@ -282,7 +294,7 @@ export function ClientAuthModal({
               </div>
             )}
 
-            <div className="border border-zinc-300 bg-[#F4F4F6] rounded-xl px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-zinc-900/20">
+            <div className={authFieldClass}>
               <div className="flex items-center justify-between">
                 <label
                   htmlFor={passwordInputId}
@@ -294,19 +306,35 @@ export function ClientAuthModal({
                   Mín. 6 caracteres
                 </span>
               </div>
-              <input
-                id={passwordInputId}
-                type="password"
-                required
-                value={authPassword}
-                onChange={(e) => setAuthPassword(e.target.value)}
-                placeholder="••••••••"
-                className="bg-transparent font-semibold text-base sm:text-xs text-[#1F1F23] focus:outline-none w-full mt-0.5"
-              />
+              <div className="flex items-center gap-2 mt-0.5">
+                <input
+                  id={passwordInputId}
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="bg-transparent font-semibold text-base sm:text-xs text-[#1F1F23] focus:outline-none w-full"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={
+                    showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                  }
+                  className="text-zinc-500 hover:text-zinc-800 p-1 rounded-full shrink-0"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="space-y-2 pt-2">
+          <div className="pt-2">
             <Button
               type="submit"
               variant="primary"
@@ -319,18 +347,6 @@ export function ClientAuthModal({
                 : authMode === "login"
                 ? "Iniciar Sesión"
                 : "Crear Cuenta y Continuar"}
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="pill"
-              onClick={() => {
-                handleClose();
-                setAuthPassword("");
-              }}
-              className="w-full min-h-[44px] sm:min-h-[40px] py-2.5"
-            >
-              Cerrar
             </Button>
           </div>
         </form>

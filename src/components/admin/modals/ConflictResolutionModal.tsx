@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import { formatSpanishTimeInTz, resolveBusinessTimeZone } from "@/lib/timezone";
@@ -47,17 +47,27 @@ export function ConflictResolutionModal({
       maxWidthClass="max-w-sm"
       className="rounded-[32px] p-5 sm:p-6 border-2 border-amber-500"
     >
-      <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-2">
-        <AlertTriangle className="w-6 h-6" />
-      </div>
+      <div className="relative">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="absolute right-0 top-0 w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-2">
+          <AlertTriangle className="w-6 h-6" />
+        </div>
 
-      <h3 id={titleId} className="text-base font-bold text-center text-zinc-900">
-        ¡Conflicto de Citas Detectado!
-      </h3>
-      <p className="text-xs text-zinc-600 text-center mt-1 leading-relaxed">
-        Tienes <b>{conflictData.conflicts.length} cita(s) agendada(s)</b> en el
-        horario que deseas bloquear:
-      </p>
+        <h3 id={titleId} className="text-base font-bold text-center text-zinc-900">
+          ¡Conflicto de Citas Detectado!
+        </h3>
+        <p className="text-xs text-zinc-600 text-center mt-1 leading-relaxed">
+          Tienes <b>{conflictData.conflicts.length} cita(s) agendada(s)</b> en el
+          horario que deseas bloquear:
+        </p>
+      </div>
 
       <div className="my-3 p-3 bg-zinc-50 rounded-2xl border border-zinc-200 text-xs max-h-36 overflow-y-auto space-y-2">
         {conflictData.conflicts.map((c) => (

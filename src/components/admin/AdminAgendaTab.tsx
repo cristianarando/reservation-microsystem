@@ -17,6 +17,7 @@ import {
   Check,
   Search,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { formatLocalDateYYYYMMDD } from "@/lib/date-utils";
@@ -120,6 +121,7 @@ export function AdminAgendaTab({
 }: AdminAgendaTabProps) {
   const [mutatingAptId, setMutatingAptId] = useState<string | null>(null);
   const [agendaSearch, setAgendaSearch] = useState("");
+  const [imprevistosOpen, setImprevistosOpen] = useState(false);
   const businessTz = resolveBusinessTimeZone(settings?.timezone);
   const now = referenceNowIso ? new Date(referenceNowIso) : new Date();
   const todayStr = formatLocalDateYYYYMMDD(now, businessTz);
@@ -211,6 +213,12 @@ export function AdminAgendaTab({
       ? staffList.flatMap((st) => st.timeOffs || [])
       : activeStaffObj?.timeOffs || []
   ).filter((to) => isTimeOffOnDate(to, agendaDateStr));
+
+  const agendaDateLabel = formatSpanishDateInTz(
+    `${agendaDateStr}T12:00:00Z`,
+    businessTz,
+    { day: "numeric", month: "short" }
+  );
 
   const pendingDayApts = dayAppointments.filter(
     (a) => a.status === "CONFIRMED" || a.status === "RESCHEDULED_BY_STAFF"
@@ -310,18 +318,33 @@ export function AdminAgendaTab({
       : [];
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="p-3 bg-zinc-100 rounded-[24px] border border-zinc-200 space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-zinc-600 uppercase tracking-wider flex items-center gap-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-            Acciones Rápidas de Imprevisto
+    <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+      <div className="p-2.5 sm:p-3 bg-zinc-100 rounded-2xl sm:rounded-[24px] border border-zinc-200 space-y-2.5">
+        <button
+          type="button"
+          onClick={() => setImprevistosOpen((prev) => !prev)}
+          aria-expanded={imprevistosOpen}
+          className="w-full sm:pointer-events-none flex items-center justify-between gap-2 text-left"
+        >
+          <span className="text-xs font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+            <span>Acciones Rápidas de Imprevisto</span>
           </span>
-          <span className="text-[10px] text-zinc-600 font-medium">
-            {isClosedDay ? closedTag : "1-Toque"}
+          <span className="text-[10px] text-zinc-600 font-semibold inline-flex items-center gap-1 shrink-0">
+            <span>{isClosedDay ? closedTag : "1-Toque"}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 sm:hidden transition-transform ${
+                imprevistosOpen ? "rotate-180" : ""
+              }`}
+            />
           </span>
-        </div>
+        </button>
 
+        <div
+          className={`${
+            imprevistosOpen ? "space-y-2.5" : "hidden sm:block sm:space-y-2.5"
+          }`}
+        >
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
@@ -431,7 +454,7 @@ export function AdminAgendaTab({
                 ? closedTag
                 : agendaDateStr === todayStr
                 ? "No atender hoy"
-                : `Cerrar ${agendaDateStr}`}
+                : `Cerrar ${agendaDateLabel}`}
             </div>
           </button>
 
@@ -496,6 +519,7 @@ export function AdminAgendaTab({
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Date Picker Bar */}
@@ -586,10 +610,10 @@ export function AdminAgendaTab({
         </div>
 
         {/* Quick 7-Day Pills */}
-        <div className="overflow-x-auto no-scrollbar pill-slider flex items-center gap-1.5 py-1">
+        <div className="overflow-x-auto no-scrollbar pill-slider scroll-fade-x flex items-center gap-1.5 py-1 pr-3">
           {Array.from({ length: 7 }).map((_, idx) => {
             const dStr = addDaysYYYYMMDD(todayStr, idx);
-            const shortDays = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+            const shortDays = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
             const pillDow = getDayOfWeekInTz(dStr, businessTz);
             const pillDayNum = Number(dStr.split("-")[2]);
             const dayLabel =
@@ -616,7 +640,7 @@ export function AdminAgendaTab({
                 key={dStr}
                 type="button"
                 onClick={() => onChangeAgendaDate(dStr)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all tabular-nums ${
                   isSel
                     ? "bg-[#1F1F23] text-white shadow-md"
                     : count > 0
@@ -699,37 +723,63 @@ export function AdminAgendaTab({
 
       {/* Appointments List */}
       <div className="space-y-3 pt-2">
-        {/* Daily KPI Strip */}
+        {/* Daily KPI Strip (Interactive Quick Filters) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <div className="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-200">
+          <button
+            type="button"
+            onClick={() => onChangeAptFilter("pending")}
+            className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+              adminAptFilter === "pending"
+                ? "bg-zinc-100 border-zinc-900 ring-2 ring-zinc-900/15"
+                : "bg-zinc-50 border-zinc-200 hover:border-zinc-400"
+            }`}
+          >
             <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
               Pendientes
             </div>
-            <div className="text-lg font-extrabold text-[#1F1F23] mt-0.5">
+            <div className="text-lg font-extrabold text-[#1F1F23] mt-0.5 tabular-nums">
               {pendingDayApts.length}
             </div>
-          </div>
-          <div className="p-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeAptFilter("completed")}
+            className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+              adminAptFilter === "completed"
+                ? "bg-emerald-50 border-emerald-600 ring-2 ring-emerald-500/20"
+                : "bg-emerald-50/70 border-emerald-200 hover:border-emerald-400"
+            }`}
+          >
             <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
               Atendidas
             </div>
-            <div className="text-lg font-extrabold text-emerald-900 mt-0.5">
+            <div className="text-lg font-extrabold text-emerald-900 mt-0.5 tabular-nums">
               {completedDayApts.length}
             </div>
-          </div>
-          <div className="p-2.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              onChangeAptFilter(adminAptFilter === "noshow" ? "all" : "noshow")
+            }
+            className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+              adminAptFilter === "noshow"
+                ? "bg-amber-50 border-amber-600 ring-2 ring-amber-500/20"
+                : "bg-amber-50/70 border-amber-200 hover:border-amber-400"
+            }`}
+          >
             <div className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
               Canceladas / Faltas
             </div>
-            <div className="text-lg font-extrabold text-amber-950 mt-0.5">
+            <div className="text-lg font-extrabold text-amber-950 mt-0.5 tabular-nums">
               {lostDayApts.length}
             </div>
-          </div>
+          </button>
           <div className="p-2.5 rounded-2xl bg-zinc-900 text-white border border-zinc-800">
             <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-300">
               Ingresos estimados
             </div>
-            <div className="text-lg font-extrabold mt-0.5">
+            <div className="text-lg font-extrabold mt-0.5 tabular-nums">
               {currencySymbol} {expectedRevenue.toFixed(0)}
             </div>
           </div>
@@ -789,7 +839,7 @@ export function AdminAgendaTab({
             type="search"
             value={agendaSearch}
             onChange={(e) => setAgendaSearch(e.target.value)}
-            placeholder="Buscar cliente, teléfono, servicio o nota en esta fecha..."
+            placeholder="Buscar nombre, tel. o nota..."
             aria-label="Buscar citas en la fecha seleccionada"
             className="w-full min-h-[38px] pl-9 pr-8 py-1.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-500"
           />
@@ -824,7 +874,12 @@ export function AdminAgendaTab({
             },
             {
               id: "noshow" as const,
-              label: "⚠️ No asistió",
+              label: (
+                <>
+                  <span className="sm:hidden">⚠️ Faltas</span>
+                  <span className="hidden sm:inline">⚠️ No asistió</span>
+                </>
+              ),
               count: dayAppointments.filter((a) => a.status === "NO_SHOW")
                 .length,
             },
@@ -904,7 +959,7 @@ export function AdminAgendaTab({
               </div>
             )}
 
-            <div className="py-7 px-4 text-center text-xs text-zinc-500 bg-zinc-50 rounded-2xl border border-zinc-200 space-y-1.5">
+            <div className="py-7 px-4 text-center text-xs text-zinc-500 bg-zinc-50 rounded-2xl border border-zinc-200 space-y-2">
               <div className="font-semibold text-zinc-700">
                 No hay citas{" "}
                 {adminAptFilter === "pending"
@@ -914,7 +969,7 @@ export function AdminAgendaTab({
                   : adminAptFilter === "noshow"
                   ? "con inasistencia"
                   : ""}{" "}
-                para esta fecha ({agendaDateStr})
+                para esta fecha ({agendaDateLabel})
                 {selectedStaffId && selectedStaffId !== "ALL" && (
                   <span>
                     {" "}
@@ -927,9 +982,8 @@ export function AdminAgendaTab({
                 )}
                 .
               </div>
-              <p className="text-[11px] text-zinc-400">
-                Si buscas una cita de otro día (ej. sábado), selecciónalo en los
-                botones de fecha arriba (&quot;Mañ 7&quot;, etc.).
+              <p className="text-[11px] text-zinc-500">
+                Toca &quot;+ Nueva cita&quot; arriba o elige otro día en la barra de fechas.
               </p>
             </div>
           </div>

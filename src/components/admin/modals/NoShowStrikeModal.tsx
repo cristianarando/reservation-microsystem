@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
+import { X } from "lucide-react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
@@ -43,15 +44,25 @@ export function NoShowStrikeModal({
       maxWidthClass="max-w-sm"
       className="rounded-[32px] p-5 sm:p-6 border-2 border-amber-400"
     >
-      <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
-        ⚠️
+      <div className="relative">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="absolute right-0 top-0 w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors"
+        >
+          <X className="w-4 h-4" />
+        </button>
+        <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3 text-2xl font-bold">
+          ⚠️
+        </div>
+        <h3 id={titleId} className="text-base font-bold text-center text-zinc-900">
+          Registrar Inasistencia
+        </h3>
+        <p className="text-xs text-zinc-600 text-center mt-1 leading-relaxed">
+          El paciente o cliente no se presentó a su horario reservado.
+        </p>
       </div>
-      <h3 id={titleId} className="text-base font-bold text-center text-zinc-900">
-        Registrar Inasistencia
-      </h3>
-      <p className="text-xs text-zinc-600 text-center mt-1 leading-relaxed">
-        El paciente o cliente no se presentó a su horario reservado.
-      </p>
 
       <div className="my-3.5 p-3.5 bg-zinc-100 rounded-2xl text-xs space-y-1">
         <div className="font-bold text-zinc-900">

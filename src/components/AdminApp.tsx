@@ -525,14 +525,14 @@ export function AdminApp({ initialData, onRefresh }: AdminAppProps) {
     ? [
         { id: "agenda", label: "Agenda & Imprevistos" },
         { id: "shifts", label: "Mis Horarios" },
-        { id: "team", label: `👨‍⚕️ Equipo (${staffList.length})` },
+        { id: "team", label: `Equipo (${staffList.length})` },
         { id: "services", label: "Servicios" },
         { id: "customers", label: "Clientes" },
         { id: "settings", label: "Ajustes Local" },
       ]
     : [
-        { id: "agenda", label: "📅 Mi Agenda & Imprevistos" },
-        { id: "shifts", label: "⏰ Mis Horarios" },
+        { id: "agenda", label: "Mi Agenda & Imprevistos" },
+        { id: "shifts", label: "Mis Horarios" },
       ];
 
   return (
@@ -556,11 +556,15 @@ export function AdminApp({ initialData, onRefresh }: AdminAppProps) {
         onToggleAdminPush={handleToggleAdminPush}
         onTestAdminPush={handleTestAdminPush}
         onToggleNotifyAllStaff={actions.handleToggleNotifyAllStaff}
-        onSelectStaffId={setSelectedStaffId}
+        onSelectStaffId={(nextId) => {
+          setSelectedStaffId(nextId);
+          shifts.setIsEditingShifts(false);
+        }}
         onSelectTab={setActiveTab}
         onPreviewStaffSession={actions.handlePreviewStaffSession}
       />
 
+      <div key={effectiveActiveTab} className="animate-step-in">
       {effectiveActiveTab === "agenda" && (
         <AdminAgendaTab
           agendaDateStr={agendaDateStr}
@@ -596,9 +600,7 @@ export function AdminApp({ initialData, onRefresh }: AdminAppProps) {
         <AdminShiftsTab
           selectedStaff={selectedStaff}
           selectedStaffId={selectedStaffId}
-          staffList={staffList}
           settings={settings}
-          isOwnerAdmin={isOwnerAdmin}
           isEditingShifts={shifts.isEditingShifts}
           setIsEditingShifts={shifts.setIsEditingShifts}
           editingShiftsList={shifts.editingShiftsList}
@@ -609,7 +611,6 @@ export function AdminApp({ initialData, onRefresh }: AdminAppProps) {
           savingShifts={shifts.savingShifts}
           highlightedShiftDay={shifts.highlightedShiftDay}
           shiftsValidation={shifts.shiftsValidation}
-          onSelectStaffId={setSelectedStaffId}
           onStartEditingShifts={shifts.startEditingShifts}
           onSaveShifts={shifts.handleSaveShifts}
           onToggleStaffActive={actions.handleToggleStaffActive}
@@ -695,6 +696,7 @@ export function AdminApp({ initialData, onRefresh }: AdminAppProps) {
           onLogoFileUpload={actions.handleLogoFileUpload}
         />
       )}
+      </div>
 
       <AdminOperationModals
         agendaDateStr={agendaDateStr}

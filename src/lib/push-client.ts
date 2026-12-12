@@ -20,13 +20,39 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+async function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  fallback: T
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 async function getSwRegistration(): Promise<ServiceWorkerRegistration | undefined> {
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
     return undefined;
   }
   return (
-    (await navigator.serviceWorker.getRegistration("/sw.js")) ||
-    (await navigator.serviceWorker.getRegistration("/")) ||
+    (await withTimeout(
+      navigator.serviceWorker.getRegistration("/sw.js"),
+      600,
+      undefined
+    )) ||
+    (await withTimeout(
+      navigator.serviceWorker.getRegistration("/"),
+      600,
+      undefined
+    )) ||
     undefined
   );
 }
@@ -63,9 +89,9 @@ export function isWebPushSupportedInBrowser(): boolean {
 export async function getActivePushEndpoint(): Promise<string | null> {
   if (!isWebPushSupportedInBrowser()) return null;
   try {
-    const reg = await getSwRegistration();
+    const reg = await withTimeout(getSwRegistration(), 600, undefined);
     if (!reg) return null;
-    const sub = await reg.pushManager.getSubscription();
+    const sub = await withTimeout(reg.pushManager.getSubscription(), 600, null);
     return sub ? sub.endpoint : null;
   } catch {
     return null;
@@ -310,11 +336,13 @@ export async function closeDisplayedAccountNotifications(): Promise<void> {
     return;
   }
   try {
-    const reg = await getSwRegistration();
+    const reg = await withTimeout(getSwRegistration(), 600, undefined);
     if (reg?.active) {
       reg.active.postMessage({ type: "CLOSE_ACCOUNT_NOTIFICATIONS" });
     }
-    const notifs = await reg?.getNotifications();
+    const notifs = reg
+      ? await withTimeout(reg.getNotifications(), 600, [])
+      : undefined;
     if (notifs) {
       for (const n of notifs) {
         n.close();

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useState } from "react";
-import { CalendarClock, AlertTriangle } from "lucide-react";
+import { CalendarClock, AlertTriangle, X } from "lucide-react";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
 import { Button } from "@/components/ui/Button";
 import { MAX_CUSTOMER_RESCHEDULES } from "@/lib/booking-rules";
@@ -175,22 +175,32 @@ export function RescheduleModal({
       maxWidthClass="max-w-md"
       className="rounded-[32px] p-5 sm:p-6"
     >
-      <div className="flex items-start gap-2.5">
-        <div className="w-10 h-10 rounded-2xl bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] flex items-center justify-center shrink-0">
-          <CalendarClock className="w-5 h-5" />
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <div className="w-10 h-10 rounded-2xl bg-brand-primary text-brand-primary-fg flex items-center justify-center shrink-0">
+            <CalendarClock className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h3 id={titleId} className="text-base font-bold text-zinc-900">
+              Reprogramar Cita
+            </h3>
+            <p className="text-xs text-zinc-600 leading-snug">
+              {appointment.service?.name} • Actual:{" "}
+              <b>
+                {formatSpanishDateInTz(new Date(appointment.startAt), businessTz)}{" "}
+                {formatSpanishTimeInTz(new Date(appointment.startAt), businessTz)}
+              </b>
+            </p>
+          </div>
         </div>
-        <div className="min-w-0">
-          <h3 id={titleId} className="text-base font-bold text-zinc-900">
-            Reprogramar Cita
-          </h3>
-          <p className="text-xs text-zinc-600 leading-snug">
-            {appointment.service?.name} • Actual:{" "}
-            <b>
-              {formatSpanishDateInTz(new Date(appointment.startAt), businessTz)}{" "}
-              {formatSpanishTimeInTz(new Date(appointment.startAt), businessTz)}
-            </b>
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar ventana"
+          className="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center transition-colors shrink-0"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
       {mode === "customer" && (
@@ -268,9 +278,9 @@ export function RescheduleModal({
                   type="button"
                   aria-pressed={newTime === slot}
                   onClick={() => setNewTime(slot)}
-                  className={`min-h-[40px] py-1.5 rounded-xl font-bold text-xs transition-all ${
+                  className={`min-h-[40px] py-1.5 rounded-xl font-bold text-xs tabular-nums transition-all ${
                     newTime === slot
-                      ? "bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] shadow-sm"
+                      ? "bg-brand-primary text-brand-primary-fg shadow-sm"
                       : "bg-zinc-100 hover:bg-zinc-200 text-zinc-800"
                   }`}
                 >

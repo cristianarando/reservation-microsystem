@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Bell, BellOff, Stethoscope, Shield } from "lucide-react";
 import { DEFAULT_BUSINESS_LOGO } from "@/lib/avatars";
 import { DevicePushState } from "@/lib/push-client";
@@ -65,11 +65,26 @@ export function AdminHeader({
   onSelectTab,
   onPreviewStaffSession,
 }: AdminHeaderProps) {
+  const tabBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  useEffect(() => {
+    const el = tabBtnRefs.current[activeTab];
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+  }, [activeTab]);
+
+  const showStaffSelector = activeTab === "agenda" || activeTab === "shifts";
+  const effectiveSelectValue =
+    activeTab === "shifts" && selectedStaffId === "ALL"
+      ? staffList[0]?.id || ""
+      : selectedStaffId;
+
   return (
     <>
-      <header className="p-3.5 sm:p-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between md:sticky md:top-[44px] bg-white z-30 gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-full overflow-hidden border border-zinc-300 bg-zinc-100 flex-shrink-0 shadow-xs">
+      <header className="p-2.5 sm:p-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between md:sticky md:top-[44px] bg-white z-30 gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full overflow-hidden border border-zinc-300 bg-zinc-100 flex-shrink-0 shadow-xs">
             {/* eslint-disable-next-line @next/next/no-img-element -- Supports arbitrary SVG defaults and base64 DataURLs uploaded in settings */}
             <img
               src={settings?.logoUrl || DEFAULT_BUSINESS_LOGO}
@@ -92,17 +107,17 @@ export function AdminHeader({
                   ? "👑 ADMIN / DUEÑO PRINCIPAL"
                   : "🩺 MODO PROFESIONAL"}
               </span>
-              <span className="text-xs font-semibold text-zinc-600 truncate">
+              <span className="hidden sm:inline text-xs font-semibold text-zinc-600 truncate">
                 {currentUser?.name || "Admin"}
               </span>
             </div>
-            <h1 className="font-bold text-base tracking-tight text-[#1F1F23] mt-0.5 truncate">
+            <h1 className="font-bold text-sm sm:text-base tracking-tight text-[#1F1F23] mt-0.5 truncate">
               {settings?.name || "Mi Negocio"}
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
           <button
             type="button"
             disabled={pushBusy || isImpersonating}
@@ -119,7 +134,7 @@ export function AdminHeader({
                 ? "Permiso bloqueado en Chrome (haz clic para ver cómo habilitarlo)"
                 : "Activar avisos en este dispositivo"
             }
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${
               pushState === "subscribed" && !isImpersonating
                 ? "bg-emerald-50 border-emerald-300 text-emerald-900"
                 : pushState === "insecure_context" || pushState === "denied"
@@ -136,13 +151,20 @@ export function AdminHeader({
               <>
                 <BellOff className="w-3.5 h-3.5 text-zinc-500" />
                 <span>
-                  {isImpersonating
-                    ? "Vista previa (sin vincular push)"
-                    : pushState === "insecure_context"
-                    ? "Avisos (Requiere HTTPS)"
-                    : pushState === "denied"
-                    ? "Avisos bloqueados"
-                    : "Activar avisos en este dispositivo"}
+                  {isImpersonating ? (
+                    "Vista previa"
+                  ) : pushState === "insecure_context" ? (
+                    "Requiere HTTPS"
+                  ) : pushState === "denied" ? (
+                    "Avisos bloqueados"
+                  ) : (
+                    <>
+                      <span className="sm:hidden">Avisos</span>
+                      <span className="hidden sm:inline">
+                        Activar avisos en este dispositivo
+                      </span>
+                    </>
+                  )}
                 </span>
               </>
             )}
@@ -178,44 +200,56 @@ export function AdminHeader({
                   : "bg-zinc-100 border-zinc-300 text-zinc-700 hover:bg-zinc-200"
               }`}
             >
-              <span>
-                {!hasOwnStaffProfile
-                  ? "🔔 Avisos: Equipo (auto)"
-                  : notifyAllStaffPref
-                  ? "🔔 Avisos: Equipo"
-                  : "🔕 Avisos: Solo míos"}
-              </span>
+              {!hasOwnStaffProfile ? (
+                <>
+                  <span className="sm:hidden">🔔 Equipo</span>
+                  <span className="hidden sm:inline">🔔 Avisos: Equipo (auto)</span>
+                </>
+              ) : notifyAllStaffPref ? (
+                <>
+                  <span className="sm:hidden">🔔 Equipo</span>
+                  <span className="hidden sm:inline">🔔 Avisos: Equipo</span>
+                </>
+              ) : (
+                <>
+                  <span className="sm:hidden">🔕 Solo míos</span>
+                  <span className="hidden sm:inline">🔕 Avisos: Solo míos</span>
+                </>
+              )}
             </button>
           )}
 
-          {isOwnerAdmin ? (
-            <div className="flex items-center gap-1.5 bg-zinc-100 border border-zinc-300 rounded-full px-3 py-1.5 w-full sm:w-auto">
-              <span className="text-[10px] uppercase font-bold text-zinc-500 whitespace-nowrap">
-                Agenda:
-              </span>
-              <select
-                value={selectedStaffId}
-                onChange={(e) => onSelectStaffId(e.target.value)}
-                aria-label="Seleccionar profesional"
-                className="text-base sm:text-xs font-bold bg-transparent text-[#1F1F23] focus:outline-none cursor-pointer flex-1 min-w-0"
-              >
-                <option value="ALL">👥 Todo el equipo</option>
-                {staffList.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.displayName}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : (
-            <div className="text-xs font-bold bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-full px-3 py-1.5 flex items-center gap-1.5 whitespace-nowrap">
-              <Stethoscope className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-              <span className="truncate">
-                {staffList.find((s) => s.id === selectedStaffId)?.displayName ||
-                  currentUser?.name}
-              </span>
-            </div>
-          )}
+          {showStaffSelector &&
+            (isOwnerAdmin ? (
+              <div className="flex items-center gap-1.5 bg-zinc-100 border border-zinc-300 rounded-full px-3 py-1.5 w-full sm:w-auto">
+                <span className="text-[10px] uppercase font-bold text-zinc-500 whitespace-nowrap">
+                  {activeTab === "shifts" ? "Profesional:" : "Agenda:"}
+                </span>
+                <select
+                  value={effectiveSelectValue}
+                  onChange={(e) => onSelectStaffId(e.target.value)}
+                  aria-label="Seleccionar profesional"
+                  className="text-base sm:text-xs font-bold bg-transparent text-[#1F1F23] focus:outline-none cursor-pointer flex-1 min-w-0"
+                >
+                  {activeTab === "agenda" && (
+                    <option value="ALL">👥 Todo el equipo</option>
+                  )}
+                  {staffList.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.displayName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="text-xs font-bold bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-full px-3 py-1.5 flex items-center gap-1.5 whitespace-nowrap">
+                <Stethoscope className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span className="truncate">
+                  {staffList.find((s) => s.id === selectedStaffId)?.displayName ||
+                    currentUser?.name}
+                </span>
+              </div>
+            ))}
         </div>
       </header>
 
@@ -241,7 +275,7 @@ export function AdminHeader({
         </div>
       )}
 
-      <div className="p-3 bg-zinc-50 border-b border-zinc-200 overflow-x-auto no-scrollbar pill-slider">
+      <div className="p-2 sm:p-3 bg-zinc-50 border-b border-zinc-200 overflow-x-auto no-scrollbar pill-slider scroll-fade-x">
         <div
           role="tablist"
           aria-label="Secciones de administración"
@@ -250,13 +284,16 @@ export function AdminHeader({
           {visibleTabs.map((tab) => (
             <button
               key={tab.id}
+              ref={(el) => {
+                tabBtnRefs.current[tab.id] = el;
+              }}
               type="button"
               role="tab"
               aria-selected={activeTab === tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-full text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 ${
+              className={`min-h-[44px] sm:min-h-[36px] px-4 py-2 rounded-full text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 whitespace-nowrap ${
                 activeTab === tab.id
-                  ? "bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] shadow-sm"
+                  ? "bg-brand-primary text-brand-primary-fg shadow-sm"
                   : "text-[#1F1F23] hover:bg-zinc-300/70"
               }`}
             >

@@ -16,6 +16,7 @@ interface BranchMapProps {
   googleMapsUrl?: string;
   height?: string;
   compact?: boolean;
+  hideHeader?: boolean;
   className?: string;
 }
 
@@ -27,6 +28,7 @@ export default function BranchMap({
   googleMapsUrl,
   height = "260px",
   compact = false,
+  hideHeader = false,
   className = "",
 }: BranchMapProps) {
   const [copied, setCopied] = useState(false);
@@ -68,7 +70,7 @@ export default function BranchMap({
       className={`rounded-2xl border border-zinc-200/80 bg-white overflow-hidden shadow-sm ${className}`}
     >
       {/* Header Info Bar */}
-      {!compact && (
+      {!compact && !hideHeader && (
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 bg-zinc-50/70">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center flex-shrink-0 border border-rose-100 font-bold text-xs">
@@ -92,7 +94,10 @@ export default function BranchMap({
       )}
 
       {/* Map Canvas (Google Maps Interactive Embed) */}
-      <div className="relative w-full bg-zinc-100" style={{ height }}>
+      <div
+        className="relative w-full bg-zinc-100 overflow-hidden isolate [contain:layout_paint] z-0"
+        style={{ height }}
+      >
         <iframe
           title="Mapa de Ubicación en Google Maps"
           width="100%"
@@ -115,12 +120,12 @@ export default function BranchMap({
       </div>
 
       {/* Action Footer Bar */}
-      <div className="p-2.5 bg-white border-t border-zinc-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+      <div className="relative z-10 p-2.5 bg-white border-t border-zinc-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <a
           href={exactMapsUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex-1 min-h-[40px] py-2 px-3 rounded-full bg-[#1F1F23] text-white text-xs font-semibold hover:bg-black transition-all flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap"
+          className="flex-1 min-h-[40px] py-2 px-3 rounded-full bg-brand-primary text-brand-primary-fg text-xs font-semibold hover:opacity-90 transition-all flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap"
         >
           <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0" />
           <span>Abrir en Google Maps</span>

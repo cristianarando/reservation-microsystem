@@ -222,18 +222,36 @@ export function ClientApp({ initialData, onRefresh }: ClientAppProps) {
 
   const handleLogout = async () => {
     try {
-      const endpoint = await getActivePushEndpoint();
-      await closeDisplayedAccountNotifications();
-      await fetch("/api/auth/logout", {
+      let endpoint: string | null = null;
+      try {
+        endpoint = await getActivePushEndpoint();
+        await closeDisplayedAccountNotifications();
+      } catch {
+        // Best-effort push cleanup
+      }
+      const res = await fetch("/api/auth/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ endpoint }),
       });
+      if (!res.ok) {
+        showToast(
+          "error",
+          "No se pudo cerrar sesión",
+          "Intenta nuevamente en unos segundos."
+        );
+        return;
+      }
       setPushState("unsubscribed");
       setPushMessage(null);
       onRefresh();
     } catch (e) {
       console.error(e);
+      showToast(
+        "error",
+        "Error de conexión",
+        "No se pudo cerrar sesión en este momento."
+      );
     }
   };
 
@@ -782,6 +800,13 @@ export function ClientApp({ initialData, onRefresh }: ClientAppProps) {
     [getEligibleStaffForService, selectedService]
   );
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.scrollY > 120) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [step, activeTab]);
+
   return (
     <div className="w-full max-w-md md:max-w-3xl lg:max-w-4xl xl:max-w-5xl mx-auto min-h-dvh md:min-h-0 md:my-6 md:rounded-[32px] bg-white text-[#1F1F23] pb-16 md:pb-8 shadow-2xl relative border-x md:border border-zinc-200/80 flex flex-col transition-all duration-300">
       <ToastContainer toasts={toasts} onDismiss={removeToast} />
@@ -840,9 +865,9 @@ export function ClientApp({ initialData, onRefresh }: ClientAppProps) {
       />
 
       {activeTab === "book" && (
-        <div className="flex-1 flex flex-col px-5 md:px-8 pt-2 pb-6">
+        <div className="flex-1 flex flex-col px-3.5 sm:px-5 md:px-8 pt-1.5 sm:pt-2 pb-5">
           {step >= 2 && step <= 4 && (
-            <div className="flex items-center justify-between pt-3 pb-5">
+            <div className="flex items-center justify-between pt-1.5 pb-3 sm:pt-3 sm:pb-5">
               <button
                 type="button"
                 onClick={() => {
@@ -850,15 +875,15 @@ export function ClientApp({ initialData, onRefresh }: ClientAppProps) {
                   setBookingError(null);
                   setStep((prev) => (prev - 1) as 1 | 2 | 3 | 4 | 5);
                 }}
-                className="w-11 h-11 rounded-full bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] flex items-center justify-center shadow-sm hover:opacity-90 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-brand-primary text-brand-primary-fg flex items-center justify-center shadow-sm hover:opacity-90 active:scale-95 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
                 title="Regresar atrás"
                 aria-label="Regresar al paso anterior"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
 
               <div className="text-center">
-                <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">
+                <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider block tabular-nums">
                   Paso {step} de 4
                 </span>
                 <h2 className="text-base md:text-lg font-bold text-[#1F1F23]">
@@ -868,139 +893,175 @@ export function ClientApp({ initialData, onRefresh }: ClientAppProps) {
                 </h2>
               </div>
 
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                {[1, 2, 3, 4].map((n) => (
-                  <span
-                    key={n}
-                    className={`h-2 rounded-full transition-all ${
-                      n <= step ? "w-6 bg-[var(--brand-primary,#1F1F23)]" : "w-2 bg-zinc-300"
-                    }`}
-                  />
-                ))}
+              <div className="flex items-center gap-1.5" role="group" aria-label="Progreso de reserva">
+                {[
+                  { n: 1 as const, label: "Servicio" },
+                  { n: 2 as const, label: "Profesional" },
+                  { n: 3 as const, label: "Fecha y horario" },
+                  { n: 4 as const, label: "Confirmación" },
+                ].map(({ n, label }) =>
+                  n < step ? (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => {
+                        setBookingError(null);
+                        if (n === 1) {
+                          resetBookingWizardState();
+                        } else if (n === 2) {
+                          setSelectedTime("");
+                        }
+                        setStep(n);
+                      }}
+                      title={`Volver al paso ${n}: ${label}`}
+                      aria-label={`Ir al paso ${n}: ${label}`}
+                      className="h-2.5 w-6 rounded-full bg-brand-primary hover:opacity-80 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
+                    />
+                  ) : (
+                    <span
+                      key={n}
+                      aria-hidden="true"
+                      className={`h-2 rounded-full transition-all ${
+                        n === step ? "w-6 bg-brand-primary" : "w-2 bg-zinc-300"
+                      }`}
+                    />
+                  )
+                )}
               </div>
             </div>
           )}
 
-          {step === 1 && (
-            <BookingStepService
-              services={services}
-              staffList={staffList}
-              currencySymbol={settings?.currencySymbol || "$"}
-              onSelectService={(svc) => {
-                resetBookingWizardState({ keepService: true });
-                setSelectedService(svc);
-                setStep(2);
-              }}
-            />
-          )}
+          <div key={step} className="flex-1 flex flex-col animate-step-in">
+            {step === 1 && (
+              <BookingStepService
+                services={services}
+                staffList={staffList}
+                currencySymbol={settings?.currencySymbol || "$"}
+                onSelectService={(svc) => {
+                  resetBookingWizardState({ keepService: true });
+                  setSelectedService(svc);
+                  setStep(2);
+                }}
+              />
+            )}
 
-          {step === 2 && (
-            <BookingStepStaff
-              selectedService={selectedService}
-              settings={settings}
-              referenceNowIso={referenceNow.toISOString()}
-              eligibleStaff={eligibleStaffForSelectedService}
-              onSelectStaff={(staffId) => {
-                setSelectedStaffId(staffId);
-                setSelectedDateStr(formatLocalDateYYYYMMDD(new Date(), businessTz));
-                setSelectedTime("");
-                setStep(3);
-              }}
-              onBackToServices={() => {
-                resetBookingWizardState();
-                setStep(1);
-              }}
-            />
-          )}
+            {step === 2 && (
+              <BookingStepStaff
+                selectedService={selectedService}
+                settings={settings}
+                referenceNowIso={referenceNow.toISOString()}
+                eligibleStaff={eligibleStaffForSelectedService}
+                onSelectStaff={(staffId) => {
+                  setSelectedStaffId(staffId);
+                  setSelectedDateStr(formatLocalDateYYYYMMDD(new Date(), businessTz));
+                  setSelectedTime("");
+                  setStep(3);
+                }}
+                onBackToServices={() => {
+                  resetBookingWizardState();
+                  setStep(1);
+                }}
+              />
+            )}
 
-          {step === 3 && (
-            <BookingStepDateTime
-              settings={settings}
-              referenceNowIso={referenceNow.toISOString()}
-              selectedService={selectedService}
-              selectedStaffId={selectedStaffId}
-              selectedStaffObj={selectedStaffObj}
-              staffList={staffList}
-              eligibleStaff={eligibleStaffForSelectedService}
-              dateOptions={dateOptions}
-              selectedDateStr={selectedDateStr}
-              selectedTime={selectedTime}
-              availableSlots={availableSlots}
-              slotsLoading={slotsLoading}
-              timeOffNotices={timeOffNotices}
-              unavailableReason={unavailableReason}
-              onSelectDate={(d) => {
-                setBookingError(null);
-                setSelectedDateStr(d);
-              }}
-              onSelectTime={(t) => {
-                setBookingError(null);
-                setSelectedTime(t);
-              }}
-              onContinue={() => {
-                if (!selectedTime || !availableSlots.includes(selectedTime)) {
-                  return;
-                }
-                setStep(4);
-              }}
-            />
-          )}
+            {step === 3 && (
+              <BookingStepDateTime
+                settings={settings}
+                referenceNowIso={referenceNow.toISOString()}
+                selectedService={selectedService}
+                selectedStaffId={selectedStaffId}
+                selectedStaffObj={selectedStaffObj}
+                staffList={staffList}
+                eligibleStaff={eligibleStaffForSelectedService}
+                dateOptions={dateOptions}
+                selectedDateStr={selectedDateStr}
+                selectedTime={selectedTime}
+                availableSlots={availableSlots}
+                slotsLoading={slotsLoading}
+                timeOffNotices={timeOffNotices}
+                unavailableReason={unavailableReason}
+                onSelectDate={(d) => {
+                  setBookingError(null);
+                  setSelectedDateStr(d);
+                }}
+                onSelectTime={(t) => {
+                  setBookingError(null);
+                  setSelectedTime(t);
+                }}
+                onBackToService={() => {
+                  resetBookingWizardState();
+                  setStep(1);
+                }}
+                onBackToStaff={() => {
+                  setBookingError(null);
+                  setSelectedTime("");
+                  setStep(2);
+                }}
+                onContinue={() => {
+                  if (!selectedTime || !availableSlots.includes(selectedTime)) {
+                    return;
+                  }
+                  setStep(4);
+                }}
+              />
+            )}
 
-          {step === 4 && (
-            <BookingStepConfirm
-              settings={settings}
-              currentUser={currentUser}
-              selectedService={selectedService}
-              selectedStaffId={selectedStaffId}
-              selectedStaffObj={selectedStaffObj}
-              selectedDateStr={selectedDateStr}
-              selectedTime={selectedTime}
-              isHealthBusiness={isHealthBusiness}
-              guestName={guestName}
-              setGuestName={setGuestName}
-              guestEmail={guestEmail}
-              setGuestEmail={setGuestEmail}
-              guestPassword={guestPassword}
-              setGuestPassword={setGuestPassword}
-              customerPhone={customerPhone}
-              setCustomerPhone={setCustomerPhone}
-              customerNotes={customerNotes}
-              setCustomerNotes={setCustomerNotes}
-              bookingError={bookingError}
-              bookingLoading={bookingLoading}
-              onOpenMapModal={() => setShowMapModal(true)}
-              onOpenAuthModal={() => setShowAuthModal(true)}
-              onBeforeGoogleAuth={persistBookingDraft}
-              onLogout={handleLogout}
-              onBackToSlots={() => {
-                setSelectedTime("");
-                setBookingError(null);
-                setStep(3);
-              }}
-              onConfirmBooking={handleConfirmBooking}
-            />
-          )}
+            {step === 4 && (
+              <BookingStepConfirm
+                settings={settings}
+                currentUser={currentUser}
+                selectedService={selectedService}
+                selectedStaffId={selectedStaffId}
+                selectedStaffObj={selectedStaffObj}
+                selectedDateStr={selectedDateStr}
+                selectedTime={selectedTime}
+                isHealthBusiness={isHealthBusiness}
+                guestName={guestName}
+                setGuestName={setGuestName}
+                guestEmail={guestEmail}
+                setGuestEmail={setGuestEmail}
+                guestPassword={guestPassword}
+                setGuestPassword={setGuestPassword}
+                customerPhone={customerPhone}
+                setCustomerPhone={setCustomerPhone}
+                customerNotes={customerNotes}
+                setCustomerNotes={setCustomerNotes}
+                bookingError={bookingError}
+                bookingLoading={bookingLoading}
+                onOpenMapModal={() => setShowMapModal(true)}
+                onOpenAuthModal={() => setShowAuthModal(true)}
+                onBeforeGoogleAuth={persistBookingDraft}
+                onLogout={handleLogout}
+                onBackToSlots={() => {
+                  setSelectedTime("");
+                  setBookingError(null);
+                  setStep(3);
+                }}
+                onConfirmBooking={handleConfirmBooking}
+              />
+            )}
 
-          {step === 5 && confirmedAppointment && (
-            <BookingStepSuccess
-              confirmedAppointment={confirmedAppointment}
-              settings={settings}
-              timezone={settings?.timezone}
-              pushState={pushState}
-              pushBusy={pushBusy}
-              pushMessage={pushMessage}
-              onTogglePush={handleToggleDevicePush}
-              onViewMyAppointments={() => {
-                resetBookingWizardState();
-                setStep(1);
-                setActiveTab("my-appointments");
-              }}
-              onBackHome={() => {
-                resetBookingWizardState();
-                setStep(1);
-              }}
-            />
-          )}
+            {step === 5 && confirmedAppointment && (
+              <BookingStepSuccess
+                confirmedAppointment={confirmedAppointment}
+                settings={settings}
+                timezone={settings?.timezone}
+                pushState={pushState}
+                pushBusy={pushBusy}
+                pushMessage={pushMessage}
+                onTogglePush={handleToggleDevicePush}
+                onViewMyAppointments={() => {
+                  resetBookingWizardState();
+                  setStep(1);
+                  setActiveTab("my-appointments");
+                }}
+                onBackHome={() => {
+                  resetBookingWizardState();
+                  setStep(1);
+                }}
+              />
+            )}
+          </div>
         </div>
       )}
 

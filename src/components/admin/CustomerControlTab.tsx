@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { FileText, Phone, Search, X } from "lucide-react";
 import { WhatsAppIcon } from "../WhatsAppIcon";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
@@ -34,12 +34,17 @@ export function CustomerControlTab({
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
 
-  const issueUsersCount = allUsers.filter(
+  const customerUsers = useMemo(
+    () => allUsers.filter((u) => !u.role || u.role === "CUSTOMER"),
+    [allUsers]
+  );
+
+  const issueUsersCount = customerUsers.filter(
     (u) => (u.noShowCount || 0) > 0 || u.isBlocked
   ).length;
 
   const q = searchQuery.trim().toLowerCase();
-  const visibleUsers = allUsers.filter((u) => {
+  const visibleUsers = customerUsers.filter((u) => {
     const matchesIssue =
       custFilter === "issues" ? (u.noShowCount || 0) > 0 || u.isBlocked : true;
     if (!matchesIssue) return false;
@@ -62,8 +67,8 @@ export function CustomerControlTab({
             Al acumular 2 inasistencias se bloquean automáticamente. Al reiniciar faltas, las anteriores pasan al archivo histórico.
           </p>
         </div>
-        <span className="text-[11px] font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-0.5 rounded-full self-start sm:self-auto whitespace-nowrap shrink-0">
-          {allUsers.length} registrados
+        <span className="text-[11px] font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-0.5 rounded-full self-start sm:self-auto whitespace-nowrap shrink-0 tabular-nums">
+          {customerUsers.length} clientes
         </span>
       </div>
 
@@ -71,13 +76,13 @@ export function CustomerControlTab({
         <button
           type="button"
           onClick={() => onChangeFilter("all")}
-          className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+          className={`px-3 py-1 rounded-full text-xs font-bold transition-all tabular-nums ${
             custFilter === "all"
               ? "bg-[#1F1F23] text-white shadow-sm"
               : "bg-zinc-200 text-zinc-700 hover:bg-zinc-300"
           }`}
         >
-          Todos ({allUsers.length})
+          Todos ({customerUsers.length})
         </button>
         <button
           type="button"
@@ -101,7 +106,7 @@ export function CustomerControlTab({
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Buscar cliente por nombre, correo, teléfono o nota..."
+          placeholder="Buscar nombre, correo o tel..."
           aria-label="Buscar clientes"
           className="w-full min-h-[38px] pl-9 pr-8 py-1.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-500"
         />

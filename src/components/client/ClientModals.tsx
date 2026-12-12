@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
-import { MapPin, ShieldAlert, X } from "lucide-react";
+import { MapPin, ShieldAlert, Smartphone, X } from "lucide-react";
 import BranchMap from "../BranchMap";
 import { WhatsAppIcon } from "../WhatsAppIcon";
 import { AccessibleModal } from "@/components/ui/AccessibleModal";
@@ -42,7 +42,7 @@ export function CancellationPolicyModal({
           href={policyModal.whatsappUrl}
           target="_blank"
           rel="noreferrer"
-          className="flex-1 min-h-[44px] py-3 rounded-full bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] text-xs font-semibold hover:opacity-90 flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
+          className="flex-1 min-h-[44px] py-3 rounded-full bg-brand-primary text-brand-primary-fg text-xs font-semibold hover:opacity-90 flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30"
         >
           <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
           <span>Hablar por WhatsApp</span>
@@ -89,11 +89,12 @@ export function BranchLocationModal({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy={titleId}
-      maxWidthClass="max-w-sm"
+      maxWidthClass="max-w-lg"
+      showMobileHandle={false}
       className="rounded-[28px] overflow-hidden p-0"
     >
       <div className="flex items-center justify-between gap-2 p-4 border-b border-zinc-100 bg-zinc-50/70">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100 shrink-0">
             <MapPin className="w-4 h-4 text-rose-600" />
           </div>
@@ -102,7 +103,7 @@ export function BranchLocationModal({
               Ubicación de la Sucursal
             </h3>
             <p className="text-[11px] text-zinc-600 truncate">
-              {resolvedAddress}
+              {businessName || "Sucursal"} · {resolvedAddress}
             </p>
           </div>
         </div>
@@ -117,14 +118,15 @@ export function BranchLocationModal({
         </button>
       </div>
 
-      <div className="p-3">
+      <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3">
         <BranchMap
           name={businessName || "Mi Negocio"}
           addressText={resolvedAddress}
           lat={coords.lat}
           lng={coords.lng}
           googleMapsUrl={googleMapsUrl || undefined}
-          height="240px"
+          height="280px"
+          hideHeader
         />
       </div>
     </AccessibleModal>
@@ -159,15 +161,15 @@ export function PwaInstallModal({
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-[var(--brand-primary,#1F1F23)] text-[var(--brand-primary-fg,#FFFFFF)] flex items-center justify-center font-bold text-lg shadow-md shrink-0">
-            📲
+          <div className="w-10 h-10 rounded-2xl bg-brand-primary text-brand-primary-fg flex items-center justify-center shadow-md shrink-0">
+            <Smartphone className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <h3 id={titleId} className="text-sm font-bold text-[#1F1F23] leading-snug">
-              Instalar como Aplicación (PWA)
+              Instalar en tu celular
             </h3>
             <p className="text-[11px] text-zinc-600 leading-snug">
-              Acceso directo sin usar memoria del teléfono
+              Acceso directo desde tu pantalla de inicio
             </p>
           </div>
         </div>
@@ -175,27 +177,29 @@ export function PwaInstallModal({
           type="button"
           onClick={onClose}
           aria-label="Cerrar instalación PWA"
-          className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center font-bold text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 shrink-0"
+          className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/30 shrink-0"
         >
-          ✕
+          <X className="w-4 h-4" />
         </button>
       </div>
 
       <div className="space-y-2.5 text-xs text-zinc-700 bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200">
         <div className="font-bold text-zinc-900">
-          ¿Cómo funciona en tu celular?
+          ¿Cómo instalarla en tu celular?
         </div>
-        <div className="flex items-start gap-2">
-          <span className="font-bold text-emerald-700">1. Android (Chrome):</span>
-          <span>
-            Pulsa el botón de abajo o el menú <b>⋮ → &quot;Instalar aplicación&quot;</b>.
-          </span>
+        <div className="space-y-0.5">
+          <div className="font-bold text-emerald-700">1. Android (Chrome)</div>
+          <p className="leading-snug">
+            {deferredPrompt
+              ? "Pulsa el botón «Instalar App Ahora» o abre el menú ⋮ → «Instalar aplicación»."
+              : "Abre el menú de Chrome (⋮) y toca «Instalar aplicación» o «Agregar a pantalla de inicio»."}
+          </p>
         </div>
-        <div className="flex items-start gap-2">
-          <span className="font-bold text-zinc-900">2. iPhone (Safari):</span>
-          <span>
+        <div className="space-y-0.5 pt-1 border-t border-zinc-200/70">
+          <div className="font-bold text-zinc-900">2. iPhone / iPad (Safari)</div>
+          <p className="leading-snug">
             Toca el botón <b>Compartir (↑) → &quot;Agregar a pantalla de inicio&quot;</b>.
-          </span>
+          </p>
         </div>
       </div>
 
@@ -220,15 +224,13 @@ export function PwaInstallModal({
           >
             {pwaInstalled
               ? "✓ Aplicación ya instalada en tu inicio"
-              : "📲 Instalar App Ahora (1-Toque)"}
+              : "Instalar App Ahora (1-Toque)"}
           </Button>
-        ) : (
-          <div className="p-3 rounded-2xl bg-zinc-100 border border-zinc-200 text-[11px] text-zinc-700 leading-relaxed text-center">
-            {pwaInstalled
-              ? "✓ Aplicación instalada en tu pantalla de inicio."
-              : "Usa el menú de tu navegador (Compartir ↑ en Safari o ⋮ → Instalar aplicación en Chrome) para añadir el acceso directo."}
+        ) : pwaInstalled ? (
+          <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold text-center">
+            ✓ Aplicación instalada en tu pantalla de inicio.
           </div>
-        )}
+        ) : null}
         <Button
           variant="secondary"
           size="pill"

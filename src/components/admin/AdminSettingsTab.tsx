@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useId, useState } from "react";
+import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Bell, Palette, RefreshCw, Save, MapPin, Send, Settings } from "lucide-react";
 import { DEFAULT_BUSINESS_LOGO } from "@/lib/avatars";
@@ -164,8 +164,37 @@ export function AdminSettingsTab({
   const surfaceContrast = getContrastRatio("#1F1F23", surfaceHex);
   const currentTimezone = settingsForm?.timezone || "America/La_Paz";
   const hasKnownTimezone = IANA_TIMEZONES.some((t) => t.value === currentTimezone);
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (!settings) return false;
+    return (
+      (settingsForm?.name || "") !== (settings.name || "") ||
+      (settingsForm?.tagline || "") !== (settings.tagline || "") ||
+      (settingsForm?.logoUrl || "") !== (settings.logoUrl || "") ||
+      (settingsForm?.staffLabel || "") !== (settings.staffLabel || "") ||
+      (settingsForm?.currencySymbol || "Bs") !== (settings.currencySymbol || "Bs") ||
+      (settingsForm?.addressText || "") !== (settings.addressText || "") ||
+      (settingsForm?.googleMapsUrl || "") !== (settings.googleMapsUrl || "") ||
+      (settingsForm?.phoneWhatsapp || "") !== (settings.phoneWhatsapp || "") ||
+      Number(settingsForm?.bookingHorizonDays ?? 7) !== Number(settings.bookingHorizonDays ?? 7) ||
+      Number(settingsForm?.minLeadTimeMinutes ?? 30) !== Number(settings.minLeadTimeMinutes ?? 30) ||
+      Number(settingsForm?.minCancelNoticeHours ?? 6) !== Number(settings.minCancelNoticeHours ?? 6) ||
+      Number(settingsForm?.slotStepMin ?? 30) !== Number(settings.slotStepMin ?? 30) ||
+      Number(settingsForm?.maxActiveBookings ?? 2) !== Number(settings.maxActiveBookings ?? 2) ||
+      (settingsForm?.timezone || "America/La_Paz") !== (settings.timezone || "America/La_Paz") ||
+      normalizeHex(settingsForm?.themePrimaryHex, "#1F1F23") !==
+        normalizeHex(settings.themePrimaryHex, "#1F1F23") ||
+      normalizeHex(settingsForm?.themeSurfaceHex, "#9FA0A6") !==
+        normalizeHex(settings.themeSurfaceHex, "#9FA0A6") ||
+      Boolean(settingsForm?.pushHideDetails) !== Boolean(settings.pushHideDetails)
+    );
+  }, [settings, settingsForm]);
+
+  const fieldShellClass =
+    "border border-zinc-300 bg-zinc-50/80 rounded-2xl px-4 py-2 focus-within:bg-white focus-within:border-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900/15 transition-colors";
+
   return (
-    <div className="p-4 space-y-4">
+    <div className={`p-4 space-y-4 ${hasUnsavedChanges ? "pb-24" : ""}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
           <h2 className="text-sm font-bold text-zinc-700 uppercase tracking-wider">
@@ -186,7 +215,7 @@ export function AdminSettingsTab({
       </div>
 
       <div className="space-y-3">
-        <div className="p-4 rounded-3xl bg-zinc-50 border-[1.5px] border-[#1F1F23] space-y-3">
+        <div className="p-4 rounded-3xl bg-zinc-50 border border-zinc-200 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <label className="text-[10px] font-extrabold text-zinc-700 uppercase tracking-wider block">
@@ -245,7 +274,7 @@ export function AdminSettingsTab({
           </div>
         </div>
 
-        <div className="border-[1.5px] border-[#1F1F23] bg-[#F4F4F6] rounded-2xl px-4 py-2 focus-within:ring-2 focus-within:ring-zinc-900/20">
+        <div className={fieldShellClass}>
           <label
             htmlFor={bizNameId}
             className="text-[10px] font-bold text-zinc-600 uppercase block"
@@ -263,7 +292,7 @@ export function AdminSettingsTab({
           />
         </div>
 
-        <div className="border-[1.5px] border-zinc-300 bg-[#F4F4F6] rounded-2xl px-4 py-2 focus-within:ring-2 focus-within:ring-zinc-900/20">
+        <div className={fieldShellClass}>
           <label
             htmlFor={taglineId}
             className="text-[10px] font-bold text-zinc-600 uppercase block"
@@ -282,7 +311,7 @@ export function AdminSettingsTab({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="border-[1.5px] border-zinc-300 bg-[#F4F4F6] rounded-2xl px-4 py-2 focus-within:ring-2 focus-within:ring-zinc-900/20">
+          <div className={fieldShellClass}>
             <label
               htmlFor={staffLabelId}
               className="text-[10px] font-bold text-zinc-600 uppercase block"
@@ -304,7 +333,7 @@ export function AdminSettingsTab({
             />
           </div>
 
-          <div className="border-[1.5px] border-zinc-300 bg-[#F4F4F6] rounded-2xl px-4 py-2 focus-within:ring-2 focus-within:ring-zinc-900/20">
+          <div className={fieldShellClass}>
             <label
               htmlFor={currencyId}
               className="text-[10px] font-bold text-zinc-600 uppercase block"
@@ -326,7 +355,7 @@ export function AdminSettingsTab({
           </div>
         </div>
 
-        <div className="border-[1.5px] border-zinc-300 bg-[#F4F4F6] rounded-2xl px-4 py-2 focus-within:ring-2 focus-within:ring-zinc-900/20">
+        <div className={fieldShellClass}>
           <label
             htmlFor={addressId}
             className="text-[10px] font-bold text-zinc-600 uppercase block"
@@ -907,6 +936,34 @@ export function AdminSettingsTab({
           </div>
         </div>
       </div>
+
+      {hasUnsavedChanges && settings && (
+        <div className="sticky bottom-4 z-20 bg-white/95 backdrop-blur-sm border border-zinc-200 shadow-xl rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 animate-step-in">
+          <div className="text-xs font-bold text-zinc-800 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+            <span>Tienes cambios sin guardar en Ajustes Local</span>
+          </div>
+          <div className="flex items-center gap-2 justify-end">
+            <button
+              type="button"
+              disabled={savingSettings}
+              onClick={() => onUpdateSettingsForm(settings)}
+              className="min-h-[38px] px-4 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold transition-all"
+            >
+              Descartar
+            </button>
+            <button
+              type="button"
+              disabled={savingSettings}
+              onClick={onSaveSettings}
+              className="min-h-[38px] px-5 py-1.5 rounded-full bg-[#1F1F23] hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition-all disabled:opacity-50"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{savingSettings ? "Guardando..." : "Guardar Cambios"}</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

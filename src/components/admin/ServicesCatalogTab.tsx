@@ -61,62 +61,67 @@ export function ServicesCatalogTab({
                   : "border-zinc-200 bg-white hover:border-zinc-300"
               }`}
             >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="font-bold text-sm text-zinc-900 flex items-center gap-1.5 flex-wrap">
-                    <span>{svc.name}</span>
-                    {isArchived && (
-                      <span className="px-2 py-0.5 rounded-full bg-zinc-300 text-zinc-800 text-[10px] font-bold">
-                        Archivado
+              <div className="space-y-2">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-sm text-zinc-900 flex items-center gap-1.5 flex-wrap leading-snug">
+                      <span>{svc.name}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          isArchived
+                            ? "bg-zinc-200 text-zinc-700"
+                            : "bg-emerald-100 text-emerald-800"
+                        }`}
+                      >
+                        {isArchived ? "Archivado" : "Activo"}
                       </span>
-                    )}
-                  </div>
-                  {svc.description && (
-                    <div className="text-zinc-500 text-[11px] mt-0.5 line-clamp-1">
-                      {svc.description}
                     </div>
-                  )}
-                  <div className="text-zinc-500 text-[11px] mt-0.5 font-medium">
-                    ⏱️ {svc.durationMin} min
-                    {bufferMin > 0 ? ` + ${bufferMin} min buffer` : ""}
                   </div>
-                </div>
-
-                <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-end">
-                  <span className="font-bold text-sm text-zinc-900">
+                  <span className="font-extrabold text-sm text-zinc-900 tabular-nums whitespace-nowrap shrink-0">
                     {currencySymbol}
                     {svc.price.toFixed(2)}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenEditService(
-                        svc,
-                        assignedStaff.map((s) => s.id)
-                      )
-                    }
-                    className="px-2.5 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-bold transition-all"
-                  >
-                    ✏️ Editar
-                  </button>
-                  {onToggleServiceActive && (
+                </div>
+
+                {svc.description && (
+                  <p className="text-zinc-600 text-[11px] line-clamp-2 leading-relaxed">
+                    {svc.description}
+                  </p>
+                )}
+
+                <div className="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+                  <span className="text-zinc-500 text-[11px] font-medium tabular-nums">
+                    ⏱️ {svc.durationMin} min
+                    {bufferMin > 0 ? ` + ${bufferMin} min buffer` : ""}
+                  </span>
+
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onToggleServiceActive(svc)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
-                        isArchived
-                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                          : "bg-zinc-200 hover:bg-zinc-300 text-zinc-800"
-                      }`}
+                      onClick={() =>
+                        onOpenEditService(
+                          svc,
+                          assignedStaff.map((s) => s.id)
+                        )
+                      }
+                      className="px-3 py-1 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-[11px] font-bold transition-all border border-zinc-200/80"
                     >
-                      {isArchived ? "Reactivar" : "Archivar"}
+                      ✏️ Editar
                     </button>
-                  )}
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      isArchived ? "bg-zinc-400" : "bg-emerald-500"
-                    }`}
-                  />
+                    {onToggleServiceActive && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleServiceActive(svc)}
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all ${
+                          isArchived
+                            ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                            : "bg-zinc-200 hover:bg-zinc-300 text-zinc-800"
+                        }`}
+                      >
+                        {isArchived ? "Reactivar" : "Archivar"}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 

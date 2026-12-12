@@ -25,9 +25,7 @@ import type {
 interface AdminShiftsTabProps {
   selectedStaff?: PortalStaffMember;
   selectedStaffId: string;
-  staffList: PortalStaffMember[];
   settings?: PortalBusinessSettings | null;
-  isOwnerAdmin: boolean;
   isEditingShifts: boolean;
   setIsEditingShifts: (editing: boolean) => void;
   editingShiftsList: EditableShift[];
@@ -38,7 +36,6 @@ interface AdminShiftsTabProps {
   savingShifts: boolean;
   highlightedShiftDay: number | null;
   shiftsValidation: ShiftValidationResult;
-  onSelectStaffId: (staffId: string) => void;
   onStartEditingShifts: () => void;
   onSaveShifts: () => void;
   onToggleStaffActive: (staffId: string, newActiveState: boolean) => void;
@@ -75,9 +72,7 @@ const WEEK_DAYS = [
 export function AdminShiftsTab({
   selectedStaff,
   selectedStaffId,
-  staffList,
   settings,
-  isOwnerAdmin,
   isEditingShifts,
   setIsEditingShifts,
   editingShiftsList,
@@ -88,7 +83,6 @@ export function AdminShiftsTab({
   savingShifts,
   highlightedShiftDay,
   shiftsValidation,
-  onSelectStaffId,
   onStartEditingShifts,
   onSaveShifts,
   onToggleStaffActive,
@@ -129,24 +123,6 @@ export function AdminShiftsTab({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {isOwnerAdmin && !isEditingShifts && (
-            <select
-              value={selectedStaffId}
-              onChange={(e) => {
-                onSelectStaffId(e.target.value);
-                setIsEditingShifts(false);
-              }}
-              className="text-base sm:text-xs font-bold bg-zinc-100 border border-zinc-300 text-zinc-800 rounded-full px-3 py-1.5 focus:outline-none max-w-full"
-              title="Cambiar profesional para editar sus horarios"
-            >
-              {staffList.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.displayName}
-                </option>
-              ))}
-            </select>
-          )}
-
           {!isEditingShifts ? (
             <button
               type="button"
@@ -157,24 +133,9 @@ export function AdminShiftsTab({
               <span>Modificar Horarios</span>
             </button>
           ) : (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsEditingShifts(false)}
-                className="px-3.5 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold transition-all"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                disabled={savingShifts}
-                onClick={onSaveShifts}
-                className="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50"
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>{savingShifts ? "Guardando..." : "Guardar Cambios"}</span>
-              </button>
-            </div>
+            <span className="px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
+              Modo edición activo
+            </span>
           )}
         </div>
       </div>
@@ -362,7 +323,7 @@ export function AdminShiftsTab({
       </div>
 
       {isEditingShifts && (
-        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5 text-xs text-amber-900 animate-in fade-in">
+        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-2.5 text-xs text-amber-900 animate-step-in">
           <Sparkles className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
           <div>
             <span className="font-bold">Modo Edición Activado:</span> Puedes
@@ -791,7 +752,7 @@ export function AdminShiftsTab({
       </div>
 
       {isEditingShifts && (
-        <div className="pt-3 flex items-center justify-between sticky bottom-4 z-20 bg-white/95 backdrop-blur-xs p-3 rounded-2xl border border-zinc-200 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white p-3 rounded-2xl border border-zinc-200 shadow-sm">
           <div>
             {!shiftsValidation.isValid ? (
               <span className="text-[11px] font-bold text-red-600 flex items-center gap-1.5">
@@ -804,35 +765,35 @@ export function AdminShiftsTab({
             ) : (
               <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5">
                 <Check className="w-4 h-4 text-emerald-600" />
-                <span>Horarios validados según criterios de aceptación.</span>
+                <span>Horarios validados y listos para guardar.</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 justify-end">
             <button
               type="button"
               onClick={() => setIsEditingShifts(false)}
-              className="px-4 py-2.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold transition-all"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs font-semibold transition-all"
             >
-              Descartar Cambios
+              Cancelar
             </button>
             <button
               type="button"
               disabled={!shiftsValidation.isValid || savingShifts}
               onClick={onSaveShifts}
-              className="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-600"
+              className="min-h-[40px] px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-md transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-emerald-600"
               title={
                 !shiftsValidation.isValid
                   ? "Corrige los errores señalados en rojo antes de guardar"
-                  : "Guardar horarios semanales"
+                  : "Guardar cambios en los horarios semanales"
               }
             >
               <Save className="w-4 h-4" />
               <span>
                 {savingShifts
-                  ? "Guardando en agenda..."
-                  : "Guardar Horarios Semanales"}
+                  ? "Guardando..."
+                  : "Guardar Cambios"}
               </span>
             </button>
           </div>
